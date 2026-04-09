@@ -1,0 +1,33 @@
+name: Build Standoff2 Cheat APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Download template cheat project
+        run: |
+          git clone https://github.com/NullCodeX/Standoff2-MegaMenu-Template.git cheat
+          cd cheat
+          chmod +x gradlew
+          ./gradlew assembleRelease
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: standoff2-cheat
+          path: cheat/app/build/outputs/apk/release/*.apk
